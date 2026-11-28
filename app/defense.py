@@ -8,8 +8,9 @@ Definitions (also in the README):
 - strength: strong = 30+ rounds and the league rate falls outside the team's 95% Wilson interval;
   medium = 10+ rounds and either different from the league or 30+ rounds; weak otherwise
 """
-import math
 from collections import Counter
+
+from app.common import ROUND_TYPES, _in, strength, team_rounds_sql, wilson  # noqa: F401 (re-exported for tests)
 
 SETUP_WINDOW = 5
 SETUP = {  # ability id -> (agent, label)
@@ -25,52 +26,7 @@ SETUP = {  # ability id -> (agent, label)
     "crosscut": ("veto", "Veto crosscut"),
     "barrier-orb": ("sage", "Sage wall"),
 }
-ROUND_TYPES = ("pistol", "eco", "force", "full")
 SIGNATURE_MIN_SHARE = 0.15  # an item must appear in 15% of rounds to define a recurring setup
-
-
-def wilson(k, n, z=1.96):
-    if n == 0:
-        return 0.0, 1.0
-    p = k / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return max(0.0, c - h), min(1.0, c + h)
-
-
-def strength(k, n, base):
-    lo, hi = wilson(k, n)
-    differs = base is not None and not (lo <= base <= hi)
-    if n >= 30 and differs:
-        return "strong"
-    if n >= 10 and (differs or n >= 30):
-        return "medium"
-    return "weak"
-
-
-def _in(values):
-    return "(" + ",".join("?" for _ in values) + ")"
-
-
-def team_rounds_sql(round_types, since, roster):
-    """SQL (and params) selecting the team's defense rounds on a map, after filters.
-
-    Expects params team_id, map first.
-    """
-    sql = "select r.game_id, r.round, r.circuit from rounds r where r.defender_team = ? and r.map = ?"
-    params = []
-    if round_types:
-        sql += f" and r.def_type in {_in(round_types)}"
-        params += list(round_types)
-    if since:
-        sql += " and r.date >= ?"
-        params.append(since)
-    if roster:
-        sql += f""" and (select count(*) from loadouts l where l.game_id = r.game_id and l.round = r.round
-                        and l.team_id = r.defender_team and l.player_id in {_in(roster)}) >= 4"""
-        params += list(roster)
-    return sql, params
 
 
 def defense(q, team_id, map_name, round_types=None, since=None, roster=None):

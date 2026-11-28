@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type Circuit, type TeamRow } from './api'
-import MapView from './MapView'
+import MapView, { type Tab } from './MapView'
 import TeamDossier from './TeamDossier'
 
 type Filter = 'all' | Circuit
 
 const CIRCUIT_LABEL: Record<Filter, string> = { all: 'All', VCT: 'VCT', GC: 'Game Changers' }
 
-interface Route { team: string | null; map: string | null }
+interface Route { team: string | null; map: string | null; tab: Tab }
 
 function useRoute(): [Route, (team: string) => void] {
   const read = (): Route => {
-    const m = location.hash.match(/^#\/team\/([^/]+)(?:\/map\/([a-z]+))?$/)
-    return { team: m ? decodeURIComponent(m[1]) : null, map: m?.[2] ?? null }
+    const m = location.hash.match(/^#\/team\/([^/]+)(?:\/map\/([a-z]+)(?:\/(defense|attack|operator))?)?$/)
+    return { team: m ? decodeURIComponent(m[1]) : null, map: m?.[2] ?? null, tab: (m?.[3] as Tab) ?? 'defense' }
   }
   const [route, setRoute] = useState<Route>(read)
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function App() {
         </nav>
       </aside>
       <main className="stage">
-        {teamId && route.map ? <MapView key={teamId + route.map} teamId={teamId} map={route.map} />
+        {teamId && route.map ? <MapView key={teamId + route.map} teamId={teamId} map={route.map} tab={route.tab} />
           : teamId ? <TeamDossier key={teamId} teamId={teamId} /> : (
           <div className="empty">
             <h1>Scout an opponent</h1>
