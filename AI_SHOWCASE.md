@@ -25,6 +25,7 @@ This log records who did what, honestly, as the work happened.
 | 2026-11-28 | Claude | Wrote `AGENTS.md` so Junie and Claude Agent start with the project's rules (no GRID data in git, keep `web/dist` built) | Shared rules moved to `app/common.py`; Junie's 10 tests still pass after the refactor |
 | 2026-11-28 | Claude | Attack and Operator tabs | G2 on Ascent: Op on attack in 21% of rounds against a 6% league rate; on defense they lose the Op in 39% of Op rounds against 53% |
 | 2026-11-28 | Junie (PyCharm) | "Write pytest tests for app/attack.py and app/operator.py in the style of tests/test_defense.py" | `tests/test_attack.py` and `tests/test_operator.py` with synthetic fixtures only (no GRID rows, as AGENTS.md asks); 15 tests passing, covering plant-pace thresholds, missing times and both Operator sides |
+| 2026-11-28 | Claude | Summary tab: ranks every rate against the league and applies anti-strat rules from `rules/antistrat.yaml` | First ranking put 1-in-47 events on top (league near 0%); fixed with a minimum count, an 8-point gap and a floor on the league rate. Self-scouting example: Cloud9 put the Killjoy turret in C Garage on Haven in 50% of defense rounds (league 11%) |
 | 2026-11-28 | DataGrip | Ran `sql/explore.sql` against the DuckDB file | Found and fixed a storage-format mismatch (DuckDB 2.0 file vs DataGrip's 1.x driver): the database is now written in the v1.1 format |
 
 ## What worked, what didn't

@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
-import { api, mapApi, tabApi, type Attack, type Defense, type DefenseQuery, type MapZones, type Operator, type RoundType, type Team } from './api'
+import { api, mapApi, summaryApi, tabApi, type Attack, type Defense, type DefenseQuery, type MapZones, type Operator, type RoundType, type Summary, type Team } from './api'
 import AttackTab from './AttackTab'
 import DefenseTab from './DefenseTab'
 import { cap, Segmented } from './mapkit'
 import OperatorTab from './OperatorTab'
+import SummaryTab from './SummaryTab'
 
-export type Tab = 'defense' | 'attack' | 'operator'
-const TABS: [Tab, string][] = [['defense', 'Defense'], ['attack', 'Attack'], ['operator', 'Operator']]
+export type Tab = 'summary' | 'defense' | 'attack' | 'operator'
+const TABS: [Tab, string][] = [['summary', 'Summary'], ['defense', 'Defense'], ['attack', 'Attack'], ['operator', 'Operator']]
 const ROUND_LABEL: Record<RoundType | 'all', string> = { all: 'All rounds', pistol: 'Pistol', eco: 'Eco', force: 'Force', full: 'Full buy' }
-const SUB: Record<Tab, string> = { defense: 'on defense', attack: 'on attack', operator: 'with the Operator' }
+const SUB: Record<Tab, string> = { summary: 'at a glance', defense: 'on defense', attack: 'on attack', operator: 'with the Operator' }
 
-type Data = { tab: 'defense'; d: Defense } | { tab: 'attack'; d: Attack } | { tab: 'operator'; d: Operator }
+type Data = { tab: 'summary'; d: Summary } | { tab: 'defense'; d: Defense } | { tab: 'attack'; d: Attack } | { tab: 'operator'; d: Operator }
 
 export default function MapView({ teamId, map, tab }: { teamId: string; map: string; tab: Tab }) {
   const [team, setTeam] = useState<Team | null>(null)
@@ -25,7 +26,8 @@ export default function MapView({ teamId, map, tab }: { teamId: string; map: str
   useEffect(() => {
     let live = true
     setError(null)
-    const p: Promise<Data> = tab === 'defense' ? mapApi.defense(teamId, map, f).then(d => ({ tab, d }))
+    const p: Promise<Data> = tab === 'summary' ? summaryApi.get(teamId, map, f).then(d => ({ tab, d }))
+      : tab === 'defense' ? mapApi.defense(teamId, map, f).then(d => ({ tab, d }))
       : tab === 'attack' ? tabApi.attack(teamId, map, f).then(d => ({ tab, d }))
         : tabApi.operator(teamId, map, f).then(d => ({ tab, d }))
     p.then(d => live && setData(d)).catch(e => live && setError(String(e)))
@@ -78,6 +80,7 @@ export default function MapView({ teamId, map, tab }: { teamId: string; map: str
       {!shown && !error && <p className="note">Loading…</p>}
       {shown && zones && (sample?.rounds === 0
         ? <p className="empty-inline">No rounds match these filters. Try All rounds or All data.</p>
+        : shown.tab === 'summary' ? <SummaryTab data={shown.d} base={base} />
         : shown.tab === 'defense' ? <DefenseTab zones={zones} data={shown.d} />
           : shown.tab === 'attack' ? <AttackTab zones={zones} data={shown.d} />
             : <OperatorTab zones={zones} data={shown.d} />)}

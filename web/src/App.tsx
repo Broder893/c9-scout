@@ -11,8 +11,8 @@ interface Route { team: string | null; map: string | null; tab: Tab }
 
 function useRoute(): [Route, (team: string) => void] {
   const read = (): Route => {
-    const m = location.hash.match(/^#\/team\/([^/]+)(?:\/map\/([a-z]+)(?:\/(defense|attack|operator))?)?$/)
-    return { team: m ? decodeURIComponent(m[1]) : null, map: m?.[2] ?? null, tab: (m?.[3] as Tab) ?? 'defense' }
+    const m = location.hash.match(/^#\/team\/([^/]+)(?:\/map\/([a-z]+)(?:\/(summary|defense|attack|operator))?)?$/)
+    return { team: m ? decodeURIComponent(m[1]) : null, map: m?.[2] ?? null, tab: (m?.[3] as Tab) ?? 'summary' }
   }
   const [route, setRoute] = useState<Route>(read)
   useEffect(() => {
