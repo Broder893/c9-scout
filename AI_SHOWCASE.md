@@ -22,6 +22,8 @@ This log records who did what, honestly, as the work happened.
 | 2026-11-28 | Claude + Flavio | Tuned the round-type rule (eco was 2 of 103 G2 rounds with the first threshold) | Eco = no rifles and team equipment under 8,000: 67% full buy, 17% force, 10% pistol, 7% eco |
 | 2026-11-28 | Claude | Defense tab: setup utility by zone with league baseline and Wilson intervals | Showed that G2's B-site razorvine (59%) is league-typical (57%); their real tells are elsewhere |
 | 2026-11-28 | Junie (PyCharm) | "Write pytest tests for app/defense.py: wilson() and strength() edge cases, and a defense() test with a fake q function" | `tests/test_defense.py`, 10 tests, all passing; covers duplicate casts in one round and league rates computed on other teams only |
+| 2026-11-28 | Claude | Wrote `AGENTS.md` so Junie and Claude Agent start with the project's rules (no GRID data in git, keep `web/dist` built) | Shared rules moved to `app/common.py`; Junie's 10 tests still pass after the refactor |
+| 2026-11-28 | Claude | Attack and Operator tabs | G2 on Ascent: Op on attack in 21% of rounds against a 6% league rate; on defense they lose the Op in 39% of Op rounds against 53% |
 | 2026-11-28 | DataGrip | Ran `sql/explore.sql` against the DuckDB file | Found and fixed a storage-format mismatch (DuckDB 2.0 file vs DataGrip's 1.x driver): the database is now written in the v1.1 format |
 
 ## What worked, what didn't

@@ -17,7 +17,10 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 DB = os.path.join(ROOT, "derived", "c9scout.duckdb")
 WEB = os.path.join(ROOT, "web", "dist")
 
-from app.defense import ROUND_TYPES, defense as defense_tab  # noqa: E402
+from app.attack import attack as attack_tab  # noqa: E402
+from app.common import ROUND_TYPES  # noqa: E402
+from app.defense import defense as defense_tab  # noqa: E402
+from app.operator import operator as operator_tab  # noqa: E402
 
 app = FastAPI(title="C9 Scout")
 
@@ -128,15 +131,20 @@ def _filters(team_id, period, roster):
     return since, players
 
 
-@app.get("/api/teams/{team_id}/maps/{map_name}/defense")
-def defense_endpoint(team_id: str, map_name: str,
-                     round_type: Optional[List[str]] = Query(None),
-                     period: str = "all", roster: str = "all"):
-    """Sentinel setups of a team on defense. round_type: pistol, eco, force, full (repeatable);
-    period: all | 6m (six months before the team's last game); roster: all | current."""
+TABS = {"defense": defense_tab, "attack": attack_tab, "operator": operator_tab}
+
+
+@app.get("/api/teams/{team_id}/maps/{map_name}/{tab}")
+def map_tab(team_id: str, map_name: str, tab: str,
+            round_type: Optional[List[str]] = Query(None),
+            period: str = "all", roster: str = "all"):
+    """One map tab (defense, attack or operator) for a team. round_type: pistol, eco, force, full
+    (repeatable); period: all | 6m (six months before the team's last game); roster: all | current."""
+    if tab not in TABS:
+        raise HTTPException(404, "unknown tab")
     types = [t for t in (round_type or []) if t in ROUND_TYPES] or None
     since, players = _filters(team_id, period, roster)
-    out = defense_tab(q, team_id, map_name, types, since, players)
+    out = TABS[tab](q, team_id, map_name, types, since, players)
     out["filters"] = {"round_type": types or [], "period": period, "roster": roster,
                       "since": str(since) if since else None}
     return out

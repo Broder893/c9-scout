@@ -1,8 +1,14 @@
 # C9 Scout: VALORANT opponent scouting (Sky's The Limit 2026)
 
-A local web app that builds a pre-match scouting dossier for Cloud9's VALORANT and Game Changers coaches:
-map pool, lineup, defensive setups, attack patterns and Operator habits of any opponent.
-Every number shows the rounds it comes from.
+A local web app that builds a pre-match scouting dossier for Cloud9's VALORANT and Game Changers coaches.
+Pick an opponent, then a map:
+
+- **Defense**: where they set up Sentinel utility, zone by zone, and their recurring setups
+- **Attack**: which site they hit, how fast they plant, who takes the opening duel and where
+- **Operator**: how often they buy it on each side, who holds it, where it kills from, when, and where it dies
+
+Every number shows the rounds it comes from and the rate of every other team on the same map,
+with a verdict (above or below the league, typical, too close to call, few rounds).
 
 ## Run it
 
@@ -26,6 +32,7 @@ The built web app is committed in `web/dist`, so Node is only needed to change t
 | `pipeline/zone_editor.py` | Local editor to refine zones and set each zone's defender Operator style |
 | `pipeline/scout.py` | Static report (markdown + charts) for one team on one map |
 | `app/api.py` | Local API (FastAPI) |
+| `app/defense.py`, `app/attack.py`, `app/operator.py` | One module per map tab; shared rules in `app/common.py` |
 | `web/` | Interface (React + Vite) |
 | `zones/` | Hand-checked map annotations: polygons in game coordinates, not GRID data |
 
@@ -36,6 +43,11 @@ The built web app is committed in `web/dist`, so Node is only needed to change t
 - **Time in round**: seconds after freeze time ends (negative = buy phase).
 - **Setup utility**: a Sentinel ability used before 5 s into the round.
 - **Operator style**: the defender Op style of the zone the sniper stood in (aggressive = past the site, in attacker space).
+- **Opening duel**: the round's first kill; the spot is where the team's player stood.
+- **League rate**: every other team on the same map, side and circuit, all dates.
+- **Verdict**: above/below league = 30+ rounds and the league rate outside the team's 95% Wilson interval;
+  leans above/below = 10+ rounds and outside; typical = 30+ rounds and inside; too close to call = 10-29 rounds and inside;
+  few rounds = under 10.
 
 ## Data license
 

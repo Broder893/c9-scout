@@ -69,3 +69,46 @@ export const mapApi = {
     return get<Defense>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/defense?${p}`)
   },
 }
+
+export interface Rate { k: number; n: number; rate: number | null; ci: [number, number]; league: number | null; strength: Strength }
+
+export interface Attack {
+  rounds: number; maps: number; circuit: string
+  round_win: Rate; plant_rate: Rate; post_plant: Rate
+  sites: { site: string; share: Rate; won_after_plant: Rate; median_t: number | null }[]
+  pace: { pace: string; label: string; share: Rate }[]
+  plant_median_t: number | null; league_plant_median_t: number | null
+  openings: {
+    won: Rate; median_t: number | null; league_median_t: number | null
+    zones: (Rate & { zone: string })[]
+    players: (Rate & { player: string; agent: string | null })[]
+  }
+  points: { plants: [number, number, string | null, number | null][]; openings: [number, number, boolean, number | null][] }
+  filters: Defense['filters']
+}
+
+export interface OperatorSide {
+  rounds: number; maps: number; circuit: string
+  op_rounds: Rate
+  holders: { player: string; rounds: number; agent: string }[]
+  shifts: { maps_with_op: number; maps_shared: number }
+  kills: { total: number; rounds_with_kill: number; median_t: number | null; league_median_t: number | null; first: Rate; aggressive: Rate | null }
+  lost: Rate
+  zones: { zone: string; kills: number; first_kills: number; median_t: number | null; style: string | null }[]
+  death_zones: { zone: string; deaths: number }[]
+  timing: { label: string; team: number; league: number; team_kills: number }[]
+  points: { kills: [number, number, number, number, number | null, boolean][]; deaths: [number, number, number | null][] }
+}
+export interface Operator { defense: OperatorSide; attack: OperatorSide; filters: Defense['filters'] }
+
+function tabQuery(f: DefenseQuery) {
+  const p = new URLSearchParams({ period: f.period, roster: f.roster })
+  if (f.roundType !== 'all') p.append('round_type', f.roundType)
+  return p
+}
+export const tabApi = {
+  attack: (team: string, map: string, f: DefenseQuery) =>
+    get<Attack>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/attack?${tabQuery(f)}`),
+  operator: (team: string, map: string, f: DefenseQuery) =>
+    get<Operator>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/operator?${tabQuery(f)}`),
+}
