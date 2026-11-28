@@ -1,0 +1,163 @@
+{
+ "map": "ascent",
+ "source": "valorant-api.com /v1/maps (Riot callouts, game coordinates in cm)",
+ "callouts": [
+  [
+   "A",
+   "Tree",
+   3980.9062,
+   -5938.758
+  ],
+  [
+   "A",
+   "Lobby",
+   4489.032,
+   -3014.0515
+  ],
+  [
+   "A",
+   "Main",
+   5321.6206,
+   -4710.1274
+  ],
+  [
+   "A",
+   "Window",
+   4023.0244,
+   -8180.692
+  ],
+  [
+   "A",
+   "Site",
+   6153.585,
+   -6626.2114
+  ],
+  [
+   "Attacker Side",
+   "Spawn",
+   60,
+   50
+  ],
+  [
+   "B",
+   "Lobby",
+   -1490.5864,
+   -1389.9706
+  ],
+  [
+   "B",
+   "Main",
+   -1983.6713,
+   -5840.8125
+  ],
+  [
+   "B",
+   "Boat House",
+   -4484.774,
+   -7763.3584
+  ],
+  [
+   "Mid",
+   "Bottom",
+   1122.2262,
+   -5951.704
+  ],
+  [
+   "B",
+   "Site",
+   -2344.065,
+   -7548.511
+  ],
+  [
+   "Mid",
+   "Catwalk",
+   2315.7944,
+   -4127.2554
+  ],
+  [
+   "Mid",
+   "Cubby",
+   3387.3167,
+   -5129.764
+  ],
+  [
+   "Defender Side",
+   "Spawn",
+   1995.2354,
+   -9744.923
+  ],
+  [
+   "A",
+   "Garden",
+   3773.6653,
+   -7551.3535
+  ],
+  [
+   "Mid",
+   "Market",
+   1089.1044,
+   -7363.1914
+  ],
+  [
+   "Mid",
+   "Courtyard",
+   1222.7029,
+   -4586.6
+  ],
+  [
+   "Mid",
+   "Link",
+   -632.0929,
+   -4280.2573
+  ],
+  [
+   "Mid",
+   "Pizza",
+   1801.5667,
+   -7262.1704
+  ],
+  [
+   "A",
+   "Rafters",
+   6129.893,
+   -8210
+  ],
+  [
+   "Mid",
+   "Top",
+   2753.9297,
+   -2129.6155
+  ],
+  [
+   "A",
+   "Wine",
+   7358.7407,
+   -4689.2705
+  ]
+ ],
+ "op_style_note": "Defender Operator style per zone: aggressive = past the site, in attacker space. First pass, to be reviewed.",
+ "op_style": {
+  "A Tree": "passive",
+  "A Lobby": "aggressive",
+  "A Main": "aggressive",
+  "A Window": "passive",
+  "A Site": "passive",
+  "Attacker Spawn": "aggressive",
+  "B Lobby": "aggressive",
+  "B Main": "aggressive",
+  "B Boat House": "passive",
+  "Mid Bottom": "passive",
+  "B Site": "passive",
+  "Mid Catwalk": "aggressive",
+  "Mid Cubby": "aggressive",
+  "Defender Spawn": "passive",
+  "A Garden": "passive",
+  "Mid Market": "passive",
+  "Mid Courtyard": "aggressive",
+  "Mid Link": "aggressive",
+  "Mid Pizza": "passive",
+  "A Rafters": "passive",
+  "Mid Top": "aggressive",
+  "A Wine": "aggressive"
+ }
+}

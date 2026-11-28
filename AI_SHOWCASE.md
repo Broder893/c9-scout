@@ -1,0 +1,31 @@
+# How AI and JetBrains tools built C9 Scout
+
+C9 Scout was built in six weeks by one former VALORANT pro and AI coding agents.
+This log records who did what, honestly, as the work happened.
+
+## Who does what
+
+| Part of the work | Done by |
+|---|---|
+| Product idea, what a coach needs, callout and Operator-style review, checking every insight against real games | Flavio (former pro player) |
+| Data pipeline, API, web interface, first drafts of docs | Claude (Anthropic), in a claude.ai session working on the repo |
+| Tests, refactors and in-IDE changes | Junie and Claude Agent inside PyCharm (JetBrains AI Ultimate) |
+| Running, debugging and integrating everything | PyCharm (run configurations in `.idea/runConfigurations`) |
+| Data exploration and query checks | DataGrip on `derived/c9scout.duckdb` (`sql/explore.sql`) |
+
+## Log
+
+| Date | Tool | Task | Result |
+|---|---|---|---|
+| 2026-11-28 | Claude | Explored the GRID feeds, wrote the extraction pipeline and the first scouting report | 857 series → parquet in ~15 min; G2 on Ascent report matches the official game index (12 maps, 247 rounds) |
+| 2026-11-28 | Claude | Generated callout zones for 12 maps from Riot's callout points (walking-distance partition) | 100% of spike plants land inside a site zone on 11 of 12 maps |
+| 2026-11-28 | Claude + Flavio | Tuned the round-type rule (eco was 2 of 103 G2 rounds with the first threshold) | Eco = no rifles and team equipment under 8,000: 67% full buy, 17% force, 10% pistol, 7% eco |
+| 2026-11-28 | Claude | Defense tab: setup utility by zone with league baseline and Wilson intervals | Showed that G2's B-site razorvine (59%) is league-typical (57%); their real tells are elsewhere |
+| 2026-11-28 | Junie (PyCharm) | "Write pytest tests for app/defense.py: wilson() and strength() edge cases, and a defense() test with a fake q function" | `tests/test_defense.py`, 10 tests, all passing; covers duplicate casts in one round and league rates computed on other teams only |
+| 2026-11-28 | DataGrip | Ran `sql/explore.sql` against the DuckDB file | Found and fixed a storage-format mismatch (DuckDB 2.0 file vs DataGrip's 1.x driver): the database is now written in the v1.1 format |
+
+## What worked, what didn't
+
+- Agents were fastest on well-specified tasks with a clear check (tests, a number to match).
+- Domain calls stayed human: which zones count as aggressive Operator angles, and whether a pattern is real or just how everyone plays the agent.
+- The league baseline came from asking "would a coach believe this number?": the first prototype reported raw rates, which made league-standard habits look like scouting insights.

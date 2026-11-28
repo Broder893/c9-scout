@@ -1,0 +1,22 @@
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+# Derived data and reports built from the data
+derived/
+out/
+*.parquet
+# Python
+__pycache__/
+.venv/
+*.duckdb
+*.duckdb.wal
+# Web app: dependencies are installed, the built app (web/dist) is committed so judges need only Python
+web/node_modules/
+
+# PyCharm: share run configurations, keep personal state out
+.idea/workspace.xml
+.idea/shelf/
+
+# Project exclude paths
+/web/dist/

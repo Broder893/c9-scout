@@ -1,0 +1,71 @@
+export type Circuit = 'VCT' | 'GC'
+
+export interface TeamRow {
+  team_id: string
+  name: string
+  circuit: Circuit
+  maps: number
+  last_played: string
+}
+
+export interface MapRow {
+  map: string
+  maps_played: number
+  maps_won: number | null
+  atk_round_win: number | null
+  def_round_win: number | null
+  atk_rounds: number
+  def_rounds: number
+  last_played: string
+}
+
+export interface Team {
+  team_id: string
+  name: string
+  other_names: string | null
+  latest: { game_id: string; date: string; map: string; event: string } | null
+  roster: { player_id: string; player_name: string; character_name: string }[]
+  maps: MapRow[]
+}
+
+async function get<T>(path: string): Promise<T> {
+  const res = await fetch(path)
+  if (!res.ok) throw new Error(`${res.status} on ${path}`)
+  return res.json() as Promise<T>
+}
+
+export const api = {
+  teams: () => get<TeamRow[]>('/api/teams'),
+  team: (id: string) => get<Team>(`/api/teams/${encodeURIComponent(id)}`),
+}
+
+export type RoundType = 'pistol' | 'eco' | 'force' | 'full'
+export type Strength = 'strong' | 'medium' | 'weak'
+
+export interface Zone { name: string; kind: string; op_style?: string; points: [number, number][] }
+export interface MapZones { map: string; extent: [number, number, number, number]; zones: Zone[] }
+
+export interface DefenseRow {
+  zone: string; ability: string; utility: string; agent: string
+  rounds: number; of: number; rate: number; ci: [number, number]
+  league_rate: number | null; league_rounds: number; strength: Strength
+  players: string[]; median_t: number | null
+}
+export interface Defense {
+  rounds: number; maps: number; circuit: string
+  agents: { agent: string; rounds: number; maps: number; players: string }[]
+  rows: DefenseRow[]
+  setups: { items: { utility: string; ability: string; zone: string }[]; rounds: number; rate: number }[]
+  points: [number, number, string, string][]
+  filters: { round_type: RoundType[]; period: string; roster: string; since: string | null }
+}
+export interface DefenseQuery { roundType: RoundType | 'all'; period: 'all' | '6m'; roster: 'all' | 'current' }
+
+export const mapApi = {
+  zones: (map: string) => get<MapZones>(`/api/maps/${map}/zones`),
+  defense: (team: string, map: string, f: DefenseQuery) => {
+    const p = new URLSearchParams({ period: f.period, roster: f.roster })
+    if (f.roundType !== 'all') p.append('round_type', f.roundType)
+    return get<Defense>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/defense?${p}`)
+  },
+}

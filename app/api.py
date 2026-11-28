@@ -1,0 +1,150 @@
+"""C9 Scout local API. Serves JSON under /api and the built web app at /.
+
+Start it with `python run.py` from the project root.
+"""
+import io, json, os, sys
+from datetime import timedelta
+from functools import lru_cache
+from typing import List, Optional
+
+import duckdb
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+DB = os.path.join(ROOT, "derived", "c9scout.duckdb")
+WEB = os.path.join(ROOT, "web", "dist")
+
+from app.defense import ROUND_TYPES, defense as defense_tab  # noqa: E402
+
+app = FastAPI(title="C9 Scout")
+
+
+def q(sql, params=None):
+    """Runs a read-only query and returns a list of dicts."""
+    with duckdb.connect(DB, read_only=True) as con:
+        cur = con.execute(sql, params or [])
+        cols = [d[0] for d in cur.description]
+        return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": os.path.exists(DB)}
+
+
+@app.get("/api/teams")
+def teams():
+    """Every team with at least one valid map, newest activity first."""
+    return q("""
+        with t as (
+            select attacker_team as team_id, game_id, circuit, date from rounds
+            union all
+            select defender_team, game_id, circuit, date from rounds)
+        select t.team_id, any_value(tm.name) as name, mode(t.circuit) as circuit,
+               count(distinct t.game_id) as maps, max(t.date) as last_played
+        from t join teams tm using (team_id)
+        group by t.team_id
+        order by last_played desc, maps desc
+    """)
+
+
+@app.get("/api/teams/{team_id}")
+def team(team_id: str):
+    info = q("select team_id, name, other_names from teams where team_id = ?", [team_id])
+    if not info:
+        raise HTTPException(404, "team not found")
+    latest = q("""
+        select r.game_id, r.date, r.map, r.event from rounds r
+        where ? in (r.attacker_team, r.defender_team)
+        order by r.date desc, r.round_start desc limit 1
+    """, [team_id])
+    roster = q("""
+        select player_id, player_name, character_name from rosters
+        where game_id = ? and team_id = ? order by player_name
+    """, [latest[0]["game_id"], team_id]) if latest else []
+    maps = q("""
+        with per_round as (
+            select map, game_id, date,
+                   case when attacker_team = ? then 'attack' else 'defense' end as side,
+                   (winner_team = ?)::int as won
+            from rounds where ? in (attacker_team, defender_team)),
+        per_map as (
+            select g.map, g.game_id, (g.winner_team_id = ?)::int as won
+            from games g where g.session_valid = 'True' and ? in (g.team1_id, g.team2_id))
+        select p.map,
+               count(distinct p.game_id) as maps_played,
+               (select sum(won) from per_map m where m.map = p.map) as maps_won,
+               avg(won) filter (where side = 'attack') as atk_round_win,
+               avg(won) filter (where side = 'defense') as def_round_win,
+               count(*) filter (where side = 'attack') as atk_rounds,
+               count(*) filter (where side = 'defense') as def_rounds,
+               max(date) as last_played
+        from per_round p group by p.map order by maps_played desc
+    """, [team_id] * 5)
+    return {**info[0], "latest": latest[0] if latest else None, "roster": roster, "maps": maps}
+
+
+@lru_cache(maxsize=32)
+def _background_png(map_name):
+    from mapbg import ghost_image
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    img, ext = ghost_image(os.path.join(ROOT, "derived"), map_name)
+    buf = io.BytesIO()
+    plt.imsave(buf, img, format="png")
+    return buf.getvalue(), ext
+
+
+@app.get("/api/maps/{map_name}/background.png")
+def background(map_name: str):
+    png, _ = _background_png(map_name)
+    return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+
+
+@app.get("/api/maps/{map_name}/zones")
+def map_zones(map_name: str):
+    """Map extent (game cm) for the background image, and the zones drawn on it."""
+    _, ext = _background_png(map_name)
+    path = os.path.join(ROOT, "zones", f"{map_name}.json")
+    zones = json.load(open(path, encoding="utf-8"))["zones"] if os.path.exists(path) else []
+    return {"map": map_name, "extent": [round(float(v), 1) for v in ext], "zones": zones}
+
+
+def _filters(team_id, period, roster):
+    since = None
+    if period == "6m":
+        last = q("select max(date) as d from rounds where ? in (attacker_team, defender_team)", [team_id])[0]["d"]
+        since = last - timedelta(days=182) if last else None
+    players = None
+    if roster == "current":
+        players = [r["player_id"] for r in q("""
+            select player_id from rosters where team_id = ? and game_id = (
+                select r.game_id from rounds r where ? in (r.attacker_team, r.defender_team)
+                order by r.date desc, r.round_start desc limit 1)""", [team_id, team_id])] or None
+    return since, players
+
+
+@app.get("/api/teams/{team_id}/maps/{map_name}/defense")
+def defense_endpoint(team_id: str, map_name: str,
+                     round_type: Optional[List[str]] = Query(None),
+                     period: str = "all", roster: str = "all"):
+    """Sentinel setups of a team on defense. round_type: pistol, eco, force, full (repeatable);
+    period: all | 6m (six months before the team's last game); roster: all | current."""
+    types = [t for t in (round_type or []) if t in ROUND_TYPES] or None
+    since, players = _filters(team_id, period, roster)
+    out = defense_tab(q, team_id, map_name, types, since, players)
+    out["filters"] = {"round_type": types or [], "period": period, "roster": roster,
+                      "since": str(since) if since else None}
+    return out
+
+
+if os.path.isdir(WEB):
+    app.mount("/assets", StaticFiles(directory=os.path.join(WEB, "assets")), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str):
+        return FileResponse(os.path.join(WEB, "index.html"))
