@@ -17,6 +17,3 @@ web/node_modules/
 # PyCharm: share run configurations, keep personal state out
 .idea/workspace.xml
 .idea/shelf/
-
-# Project exclude paths
-/web/dist/
