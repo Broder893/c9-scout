@@ -22,8 +22,9 @@ with a verdict (above or below the league, typical, too close to call, few round
 2. `pip install -r requirements.txt` (Python 3.11+)
 3. `python run.py`
 
-The first run extracts the 857 VALORANT series (~15-20 min) and builds a DuckDB database in `derived/`;
-later runs start in a couple of seconds. The app opens at http://127.0.0.1:8000.
+The first run installs any missing Python package, extracts the 857 VALORANT series (~15-20 min) and builds a
+DuckDB database in `derived/`; later runs start in a couple of seconds, and the database rebuilds itself when
+the zones change. The app opens at http://127.0.0.1:8000.
 The built web app is committed in `web/dist`, so Node is only needed to change the interface
 (`cd web && npm install && npm run dev`, with `python run.py` running for the API).
 
@@ -41,6 +42,10 @@ The built web app is committed in `web/dist`, so Node is only needed to change t
 | `web/` | Interface (React + Vite) |
 | `zones/` | Hand-checked map annotations: polygons in game coordinates, not GRID data |
 | `rules/antistrat.yaml` | Anti-strat rules written by a player: which tendency triggers which advice |
+
+## Method
+
+The full methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
 ## Definitions
 

@@ -48,10 +48,15 @@ def candidates(d, a, o):
                 continue  # spawn = utility thrown from spawn during the buy phase: the landing spot is elsewhere
             r = {"k": row["rounds"], "n": row["of"], "rate": row["rate"], "ci": row["ci"], "league": row["league_rate"]}
             more = row["rate"] > row["league_rate"]
-            text = (f"They put {row['utility']} in {row['zone']} in {_pct(row['rate'])} of defense rounds"
+            thrown = row.get("thrown", False)
+            where = f"thrown from {row['zone']}" if thrown else f"in {row['zone']}"
+            verb, rarely = ("throw", "rarely throw") if thrown else ("put", "rarely put")
+            prep = "from" if thrown else "in"
+            text = (f"They {verb} {row['utility']} {prep} {row['zone']} in {_pct(row['rate'])} of defense rounds"
                     if more else
-                    f"They rarely put {row['utility']} in {row['zone']}: {_pct(row['rate'])} of defense rounds")
+                    f"They {rarely} {row['utility']} {prep} {row['zone']}: {_pct(row['rate'])} of defense rounds")
             out.append(_cand("defense.setup", "defense", r, text, utility=row["utility"], zone=row["zone"],
+                             where=where, thrown="yes" if thrown else "no",
                              players=", ".join(row["players"]), side="defense"))
     if a.get("rounds"):
         out.append(_cand("attack.round_win", "attack", a["round_win"],

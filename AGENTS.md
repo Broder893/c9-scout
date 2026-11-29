@@ -28,6 +28,7 @@ Python pipeline + DuckDB + FastAPI backend, React + Vite frontend. Read README.m
 | `web/src/MapView.tsx` | map page with the Summary / Defense / Attack / Operator tabs |
 | `tests/` | pytest, run with `python -m pytest` |
 | `sql/explore.sql` | queries for DataGrip |
+| `docs/METHODOLOGY.md` | method write-up for the judges |
 
 ## Conventions
 

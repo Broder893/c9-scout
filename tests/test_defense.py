@@ -124,6 +124,7 @@ def test_defense_aggregates_team_casts_and_league_rates():
         "ability": "trapwire",
         "utility": "Cypher trapwire",
         "agent": "cypher",
+        "thrown": False,
         "rounds": 2,
         "of": 4,
         "rate": 0.5,

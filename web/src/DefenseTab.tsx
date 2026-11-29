@@ -27,7 +27,7 @@ function SetupTable({ rows, focus, onFocus }: { rows: DefenseRow[]; focus: strin
                   onFocus={() => onFocus(k)} onBlur={() => onFocus(null)}>
                 <td className="nowrap"><span className="dot" style={{ background: AGENT_COLOR[r.agent] }} />{r.utility}
                   <div className="who">{r.players.join(', ')}</div></td>
-                <td className="nowrap">{r.zone}</td>
+                <td className="nowrap">{r.thrown && <span className="thrown">thrown from</span>}{r.zone}</td>
                 <td className="num"><strong>{r.rounds}</strong><span className="of"> of {r.of}</span></td>
                 <td>
                   <div className="rate-line"><strong>{pct(r.rate)}</strong>
@@ -73,7 +73,8 @@ export default function DefenseTab({ zones, data }: { zones: MapZones; data: Def
         <div className="table-col">
           <h2>Setup utility by zone</h2>
           <p className="lede">Placed before 5 seconds into the round. The bar is their rate; the white tick is
-            every other {data.circuit === 'GC' ? 'Game Changers' : 'VCT'} team playing the same agent here.</p>
+            every other {data.circuit === 'GC' ? 'Game Changers' : 'VCT'} team playing the same agent here.
+            Thrown utility (razorvine, nanoswarm, gravnet, cage) is placed where it was thrown from: it lands further on.</p>
           <SetupTable rows={data.rows} focus={focus} onFocus={setFocus} />
         </div>
       </section>
