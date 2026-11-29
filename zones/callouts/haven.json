@@ -128,5 +128,29 @@
    6721.4043,
    -10472.5205
   ]
- ]
+ ],
+ "op_style": {
+  "A Garden": "aggressive",
+  "A Link": "passive",
+  "A Lobby": "aggressive",
+  "A Long": "aggressive",
+  "A Sewer": "aggressive",
+  "A Site": "passive",
+  "Attacker Spawn": "aggressive",
+  "B Back": "passive",
+  "B Site": "passive",
+  "C Link": "passive",
+  "C Lobby": "aggressive",
+  "C Long": "aggressive",
+  "C Garage": "aggressive",
+  "C Window": "passive",
+  "C Site": "passive",
+  "C Cubby": "aggressive",
+  "Defender Spawn": "passive",
+  "Mid Doors": "aggressive",
+  "Mid Courtyard": "aggressive",
+  "Mid Window": "aggressive",
+  "A Tower": "passive"
+ },
+ "op_style_note": "Defender Operator style per zone, reviewed by a former pro player on 2026-11-29."
 }

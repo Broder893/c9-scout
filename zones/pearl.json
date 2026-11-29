@@ -7,7 +7,7 @@
   {
    "name": "B Hall",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      6877,
@@ -660,7 +660,7 @@
   {
    "name": "A Dugout",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      8227,
@@ -2020,7 +2020,7 @@
   {
    "name": "B Screen",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      5027,
@@ -2239,5 +2239,6 @@
     ]
    ]
   }
- ]
+ ],
+ "op_style_reviewed": "2026-11-29, by Flavio (former pro)"
 }

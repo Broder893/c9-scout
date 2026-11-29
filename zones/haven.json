@@ -680,7 +680,7 @@
   {
    "name": "B Back",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      1533,
@@ -846,7 +846,7 @@
   {
    "name": "C Link",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      -267,
@@ -1130,7 +1130,7 @@
   {
    "name": "C Window",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      833,
@@ -1823,5 +1823,6 @@
     ]
    ]
   }
- ]
+ ],
+ "op_style_reviewed": "2026-11-29, by Flavio (former pro)"
 }
