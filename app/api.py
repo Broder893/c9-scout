@@ -21,6 +21,7 @@ from app.attack import attack as attack_tab  # noqa: E402
 from app.common import ROUND_TYPES  # noqa: E402
 from app.defense import defense as defense_tab  # noqa: E402
 from app.operator import operator as operator_tab  # noqa: E402
+from app.summary import summary as summary_tab  # noqa: E402
 
 app = FastAPI(title="C9 Scout")
 
@@ -131,14 +132,14 @@ def _filters(team_id, period, roster):
     return since, players
 
 
-TABS = {"defense": defense_tab, "attack": attack_tab, "operator": operator_tab}
+TABS = {"summary": summary_tab, "defense": defense_tab, "attack": attack_tab, "operator": operator_tab}
 
 
 @app.get("/api/teams/{team_id}/maps/{map_name}/{tab}")
 def map_tab(team_id: str, map_name: str, tab: str,
             round_type: Optional[List[str]] = Query(None),
             period: str = "all", roster: str = "all"):
-    """One map tab (defense, attack or operator) for a team. round_type: pistol, eco, force, full
+    """One map tab (summary, defense, attack or operator) for a team. round_type: pistol, eco, force, full
     (repeatable); period: all | 6m (six months before the team's last game); roster: all | current."""
     if tab not in TABS:
         raise HTTPException(404, "unknown tab")

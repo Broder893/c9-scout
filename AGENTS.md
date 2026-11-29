@@ -8,6 +8,8 @@ Python pipeline + DuckDB + FastAPI backend, React + Vite frontend. Read README.m
 - **Never commit, upload or print GRID data or anything derived from it.** That means the
   `stl-hackathon-2026-grid-starter/` repo next to this one, `derived/` (parquet, `c9scout.duckdb`), `out/`,
   and any file with real match rows. Tests use small hand-made fixtures, never rows copied from the data.
+- `rules/antistrat.yaml` is the player's anti-strat playbook. Do not rewrite its advice or flip `reviewed`
+  without being asked; adding a new draft rule (`reviewed: false`) is fine.
 - `zones/` holds hand-checked map annotations (polygons in game coordinates). Do not regenerate or
   overwrite `zones/<map>.json` without being asked: the Operator style of each zone is a human decision.
 - Keep `web/dist` committed and rebuilt (`cd web && npm run build`) whenever `web/src` changes:
@@ -21,8 +23,9 @@ Python pipeline + DuckDB + FastAPI backend, React + Vite frontend. Read README.m
 | `pipeline/build_db.py` | parquet + meta + zones → `derived/c9scout.duckdb` (~15 s, DuckDB v1.1 storage format) |
 | `pipeline/zones.py` | point-in-polygon labelling with a 4 m snap for wall-adjacent spots |
 | `app/api.py` | FastAPI routes under `/api`, serves `web/dist` at `/` |
+| `app/summary.py` | Summary tab: ranks tendencies across the other tabs and applies `rules/antistrat.yaml` |
 | `app/defense.py`, `app/operator.py`, `app/attack.py` | one module per map tab; each takes `q(sql, params) -> list[dict]` so it can be tested with a fake `q` |
-| `web/src/MapView.tsx` | map page with the Defense / Attack / Operator tabs |
+| `web/src/MapView.tsx` | map page with the Summary / Defense / Attack / Operator tabs |
 | `tests/` | pytest, run with `python -m pytest` |
 | `sql/explore.sql` | queries for DataGrip |
 

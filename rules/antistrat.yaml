@@ -1,0 +1,106 @@
+# Anti-strat rules for C9 Scout.
+#
+# Each rule turns one tendency into advice for Cloud9. A tendency is a rate that is clearly different
+# from every other team on the same map (the league rate is outside the team's 95% interval).
+#
+#   metric      which number the rule reads (list below)
+#   direction   above | below: the team's rate compared with the league
+#   min_rate / max_rate   optional bounds on the team's rate (0.4 = 40%)
+#   min_rounds  optional, default 10
+#   only        optional, e.g. {side: defense} or {pace: late}
+#   advice      the sentence shown to the coach; placeholders in braces
+#   reviewed    false until a coach or player has checked the advice makes sense in game
+#
+# Placeholders: {pct} {league} {k} {n} and the metric's own fields:
+#   defense.setup         {utility} {zone} {players}
+#   attack.site           {site}
+#   attack.pace           {pace} {window}
+#   attack.opening_zone   {zone}
+#   attack.opening_player {player}
+#   op.*                  {side}; op.lost also {holder} {death_zones}
+# Other metrics: attack.round_win, attack.plant_rate, attack.post_plant, attack.openings,
+#   op.rounds, op.first, op.aggressive
+#
+# The first matching rule wins, so put specific rules before general ones.
+
+- id: utility-hot-spot
+  metric: defense.setup
+  direction: above
+  min_rate: 0.3
+  advice: "Expect {utility} in {zone} ({pct} of their defense rounds, league {league}). Clear it with a drone or flash before committing, or fake there to pull it."
+  reviewed: false
+
+- id: utility-blind-spot
+  metric: defense.setup
+  direction: below
+  advice: "{zone} is rarely covered by {utility} ({pct}, league {league}). It is a cheaper lane to take than usual."
+  reviewed: false
+
+- id: site-preference
+  metric: attack.site
+  direction: above
+  advice: "{site} takes {pct} of their plants (league {league}). On defense, lean an extra player toward {site} on full buys and rotate off info, not on sound."
+  reviewed: false
+
+- id: late-defaults
+  metric: attack.pace
+  direction: above
+  only: {pace: late}
+  advice: "They play long defaults: {pct} of plants come after 60 s (league {league}). Save utility for the last 40 seconds and avoid early over-rotations."
+  reviewed: false
+
+- id: fast-hits
+  metric: attack.pace
+  direction: above
+  only: {pace: fast}
+  advice: "They hit fast: {pct} of plants in the first 30 s (league {league}). Hold utility for the first contact instead of taking early fights."
+  reviewed: false
+
+- id: weak-opening-lane
+  metric: attack.opening_zone
+  direction: below
+  advice: "Their entries lose the opening duel in {zone}: {k} won of {n} (league {league}). Keep an aggressive angle there."
+  reviewed: false
+
+- id: strong-opening-lane
+  metric: attack.opening_zone
+  direction: above
+  advice: "They win the opening duel in {zone} {pct} of the time (league {league}). Don't take a 1v1 there: hold with utility or play off it."
+  reviewed: false
+
+- id: star-entry
+  metric: attack.opening_player
+  direction: above
+  advice: "{player} wins {pct} of {n} opening duels (league {league}). Track where he plays and deny his first fight with utility."
+  reviewed: false
+
+- id: weak-entry
+  metric: attack.opening_player
+  direction: below
+  advice: "{player} takes many opening duels but wins only {pct} of {n} (league {league}). Let him come to you: he is their most likely first death."
+  reviewed: false
+
+- id: op-heavy-attack
+  metric: op.rounds
+  direction: above
+  only: {side: attack}
+  advice: "They bring an Operator on attack in {pct} of rounds (league {league}). Expect a long pick at the start: smoke the main sightlines before rotating."
+  reviewed: false
+
+- id: passive-op
+  metric: op.aggressive
+  direction: below
+  advice: "Their Op rarely takes aggressive angles ({pct}, league {league}). Take early map control: the Op waits on site."
+  reviewed: false
+
+- id: op-dies-a-lot
+  metric: op.lost
+  direction: above
+  advice: "{holder} loses the Op in {pct} of {side} Op rounds (league {league}), mostly in {death_zones}. Trade into those spots to take it."
+  reviewed: false
+
+- id: op-survives
+  metric: op.lost
+  direction: below
+  advice: "Their Op survives most rounds ({pct} lost, league {league}). Don't force duels with it: flank or wait for it to reposition."
+  reviewed: false

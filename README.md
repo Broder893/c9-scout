@@ -3,6 +3,8 @@
 A local web app that builds a pre-match scouting dossier for Cloud9's VALORANT and Game Changers coaches.
 Pick an opponent, then a map:
 
+- **Summary**: the few numbers that set them apart from every other team on that map, and anti-strat advice
+  from the rules in `rules/antistrat.yaml`
 - **Defense**: where they set up Sentinel utility, zone by zone, and their recurring setups
 - **Attack**: which site they hit, how fast they plant, who takes the opening duel and where
 - **Operator**: how often they buy it on each side, who holds it, where it kills from, when, and where it dies
@@ -35,6 +37,7 @@ The built web app is committed in `web/dist`, so Node is only needed to change t
 | `app/defense.py`, `app/attack.py`, `app/operator.py` | One module per map tab; shared rules in `app/common.py` |
 | `web/` | Interface (React + Vite) |
 | `zones/` | Hand-checked map annotations: polygons in game coordinates, not GRID data |
+| `rules/antistrat.yaml` | Anti-strat rules written by a player: which tendency triggers which advice |
 
 ## Definitions
 
@@ -48,6 +51,10 @@ The built web app is committed in `web/dist`, so Node is only needed to change t
 - **Verdict**: above/below league = 30+ rounds and the league rate outside the team's 95% Wilson interval;
   leans above/below = 10+ rounds and outside; typical = 30+ rounds and inside; too close to call = 10-29 rounds and inside;
   few rounds = under 10.
+- **Tendency** (Summary tab): a rate with 10+ rounds, at least 8 points from the league and the league outside the
+  95% interval; an "above" tendency needs the event in 5+ rounds, a "below" one an expected league count of 5+.
+  Ranked by distance from the league in standard errors, at most two of the same kind in the top five.
+  Utility zones in a spawn are skipped: that is where it was thrown from, not where it landed.
 
 ## Data license
 

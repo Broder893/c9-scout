@@ -112,3 +112,20 @@ export const tabApi = {
   operator: (team: string, map: string, f: DefenseQuery) =>
     get<Operator>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/operator?${tabQuery(f)}`),
 }
+
+export interface Tendency {
+  metric: string; tab: 'defense' | 'attack' | 'operator'
+  k: number; n: number; rate: number; league: number; ci: [number, number]
+  direction: 'above' | 'below'; differs: boolean; z: number; text: string
+  facts: Record<string, string>
+}
+export interface Summary {
+  rounds: number; defense_rounds: number; attack_rounds: number; maps: number; circuit: string
+  checked: number; tendencies: Tendency[]; more: Tendency[]
+  antistrat: { rule: string; reviewed: boolean; advice: string; because: Tendency }[]
+  filters: Defense['filters']
+}
+export const summaryApi = {
+  get: (team: string, map: string, f: DefenseQuery) =>
+    get<Summary>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/summary?${tabQuery(f)}`),
+}

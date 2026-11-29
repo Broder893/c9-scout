@@ -248,3 +248,26 @@ a.map-name::after { content: ''; }
 @media (max-width: 1100px) {
   .tab-grid, .two-col { grid-template-columns: 1fr; }
 }
+
+/* ---------- summary tab */
+.summary { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: start; margin-top: 8px; }
+.summary h2 { font-stretch: 112%; font-weight: 700; font-size: 19px; }
+.tendencies { display: flex; flex-direction: column; margin-top: 6px; border-top: 1px solid var(--line); }
+.tendency { display: grid; grid-template-columns: 92px 1fr auto; gap: 18px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.t-num { font-stretch: 125%; font-weight: 850; font-size: 34px; line-height: 1; letter-spacing: -0.01em; }
+.t-text { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.t-evidence { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.t-evidence a { color: var(--sky); text-decoration: none; }
+.t-evidence a:hover { text-decoration: underline; }
+.t-scale { position: relative; height: 14px; margin-top: 10px; max-width: 420px; }
+.t-scale::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--line); }
+.t-ci { position: absolute; top: 3px; height: 8px; background: rgba(53, 179, 238, .22); border-radius: 4px; }
+.t-them { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--sky); }
+.t-league { position: absolute; top: -1px; width: 2px; height: 16px; background: var(--ink); }
+.more-list { margin-top: 10px; }
+.antistrat ul { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.antistrat li { background: var(--panel); border-radius: 12px; padding: 16px 18px; border-left: 3px solid var(--sky); }
+.advice { font-size: 15px; line-height: 1.45; }
+.because { color: var(--muted); font-size: 12.5px; margin-top: 8px; display: flex; gap: 10px; align-items: center; }
+.draft { border: 1px dashed var(--muted); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; }
+@media (max-width: 1100px) { .summary { grid-template-columns: 1fr; } }
