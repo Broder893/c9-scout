@@ -1,6 +1,7 @@
 """First-pass callout zones for a map, generated from Riot's callout points.
 
-Usage: python pipeline/auto_zones.py <map> [--force]
+Usage: python pipeline/auto_zones.py <map> [--force] [--grow N]
+  --grow N  widen the walkable area by N cells (50 cm each) first: for maps with only a few games
 Reads zones/callouts/<map>.json, writes zones/<map>.json (refine it afterwards in the zone editor).
 
 How: every walkable cell of the map goes to the nearest callout *walking along the map*
@@ -23,7 +24,7 @@ RES = 50  # cm per grid cell
 AGGRESSIVE_SHARE = 0.35
 
 
-def walkable(pts, ext):
+def walkable(pts, ext, grow=0):
     nx = int(np.ceil((ext[1] - ext[0]) / RES)); ny = int(np.ceil((ext[3] - ext[2]) / RES))
     h, _, _ = np.histogram2d(pts.y, pts.x, bins=[ny, nx], range=[[ext[2], ext[3]], [ext[0], ext[1]]])
     m = h >= 2
@@ -40,6 +41,8 @@ def walkable(pts, ext):
                 o &= np.roll(np.roll(a, dy, 0), dx, 1)
         return o
     m = shift_and(shift_or(m))  # closing: fills the gaps between samples, keeps walls
+    for _ in range(grow):       # sparse maps (few games): widen the walkable area so callouts connect
+        m = shift_or(m)
     # keep only the largest connected area (drops stray samples outside the map)
     best, seen = None, np.zeros_like(m)
     for r, c in np.argwhere(m):
@@ -127,7 +130,8 @@ def main():
     co = json.load(open(os.path.join("zones", "callouts", f"{map_name}.json"), encoding="utf-8"))["callouts"]
     pts = positions("derived", map_name)
     ext = extent_of(pts)
-    m = walkable(pts, ext)
+    grow = int(sys.argv[sys.argv.index("--grow") + 1]) if "--grow" in sys.argv else 0
+    m = walkable(pts, ext, grow)
     def nm(sup, reg):
         if reg == "Spawn" and sup.startswith(("Attacker", "Defender")):
             return sup.split()[0] + " Spawn"
@@ -161,7 +165,8 @@ def main():
         print(f"{name:20s} {str(style):10s} {len(poly):3d} vertices  cells={int((lab == i).sum())}")
     if guessed:
         print(f"Op style guessed from spawn distance for {len(guessed)} zones: review them in the editor.")
-    json.dump(dict(map=map_name, version=1, units="cm", source="auto_zones.py from Riot callouts", zones=zones),
+    source = "auto_zones.py from Riot callouts" + (f" (approximate: few games, walkable area grown by {grow * RES // 100} m)" if grow else "")
+    json.dump(dict(map=map_name, version=1, units="cm", source=source, approximate=bool(grow), zones=zones),
               open(out_path, "w", encoding="utf-8"), indent=1)
     print("wrote", out_path)
 

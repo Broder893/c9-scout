@@ -313,3 +313,5 @@ a.map-name::after { content: ''; }
   .s-strong { background: var(--ink); color: #fff; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.thrown { display: block; color: var(--muted); font-size: 11.5px; }

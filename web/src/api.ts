@@ -46,7 +46,7 @@ export interface Zone { name: string; kind: string; op_style?: string; points: [
 export interface MapZones { map: string; extent: [number, number, number, number]; zones: Zone[] }
 
 export interface DefenseRow {
-  zone: string; ability: string; utility: string; agent: string
+  zone: string; ability: string; utility: string; agent: string; thrown: boolean
   rounds: number; of: number; rate: number; ci: [number, number]
   league_rate: number | null; league_rounds: number; strength: Strength
   players: string[]; median_t: number | null

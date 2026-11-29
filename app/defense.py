@@ -26,7 +26,9 @@ SETUP = {  # ability id -> (agent, label)
     "crosscut": ("veto", "Veto crosscut"),
     "barrier-orb": ("sage", "Sage wall"),
 }
-SIGNATURE_MIN_SHARE = 0.15  # an item must appear in 15% of rounds to define a recurring setup
+SIGNATURE_MIN_SHARE = 0.15
+# Thrown utility travels before it lands: its zone is where it was thrown from, not where it sits.
+THROWN = {"razorvine", "nanoswarm", "gravnet", "cyber-cage", "barrier-mesh", "chokehold"}  # an item must appear in 15% of rounds to define a recurring setup
 
 
 def defense(q, team_id, map_name, round_types=None, since=None, roster=None):
@@ -93,7 +95,8 @@ def defense(q, team_id, map_name, round_types=None, since=None, roster=None):
         ln, lk = league_agents.get(agent, 0), league.get((zone, ab), 0)
         base = lk / ln if ln and zone != "(outside zones)" else None
         lo, hi = wilson(k, n)
-        rows.append(dict(zone=zone, ability=ab, utility=label, agent=agent, rounds=k, of=n, rate=k / n,
+        rows.append(dict(zone=zone, ability=ab, utility=label, agent=agent, thrown=ab in THROWN,
+                         rounds=k, of=n, rate=k / n,
                          ci=[lo, hi], league_rate=base, league_rounds=ln,
                          strength=strength(k, n, base) if base is not None else "weak",
                          players=[p for p, _ in g["players"].most_common(2)],
