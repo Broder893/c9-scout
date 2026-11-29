@@ -9,6 +9,9 @@ Pick an opponent, then a map:
 - **Attack**: which site they hit, how fast they plant, who takes the opening duel and where
 - **Operator**: how often they buy it on each side, who holds it, where it kills from, when, and where it dies
 
+The team page also lists, map by map, their most readable habits; on a Cloud9 team it becomes a self-scout
+("what opponents can read about you"). The Summary tab prints as a one-page brief for the players (Print brief).
+
 Every number shows the rounds it comes from and the rate of every other team on the same map,
 with a verdict (above or below the league, typical, too close to call, few rounds).
 

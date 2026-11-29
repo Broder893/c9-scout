@@ -271,3 +271,45 @@ a.map-name::after { content: ''; }
 .because { color: var(--muted); font-size: 12.5px; margin-top: 8px; display: flex; gap: 10px; align-items: center; }
 .draft { border: 1px dashed var(--muted); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; }
 @media (max-width: 1100px) { .summary { grid-template-columns: 1fr; } }
+
+/* ---------- readable habits (self-scout) */
+.habits { margin-top: 48px; }
+.habits h2 { font-stretch: 112%; font-weight: 700; font-size: 19px; }
+.habit-maps { border-top: 1px solid var(--line); margin-top: 8px; }
+.habit-maps > li { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(150px, .9fr) 2.6fr; gap: 24px;
+  align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.habit-maps > li.thin { opacity: .45; }
+.hm-name { font-stretch: 125%; font-weight: 800; font-size: 22px; line-height: 1.1; color: var(--ink); text-decoration: none; }
+.hm-name:hover { color: var(--sky); }
+.hm-count { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.hm-bar { height: 8px; background: var(--board); border-radius: 4px; overflow: hidden; }
+.hm-bar div { height: 100%; background: var(--sky); border-radius: 4px; }
+.hm-top { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+@media (max-width: 900px) { .habit-maps > li { grid-template-columns: 1fr; gap: 8px; } }
+
+/* ---------- print brief */
+.print-btn { margin-left: auto; background: var(--sky); color: #06202f; border: 0; border-radius: 8px; padding: 7px 14px;
+  font-weight: 650; cursor: pointer; }
+.print-btn:hover { filter: brightness(1.08); }
+.print-head { display: none; }
+
+@media print {
+  :root { color-scheme: light; background: #fff; --board: #ffffff; --panel: #f2f5f8; --raise: #e9eef3; --line: #d5dce3; --ink: #10161d; --muted: #56606b; }
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
+  .shell { display: block; }
+  .rail, .crumbs .switch, .tabs, .filters, .more, .print-btn, .t-evidence a { display: none !important; }
+  .stage { padding: 0; }
+  .crumbs > a { color: var(--ink); }
+  .print-head { display: block; color: var(--muted); font-size: 11.5px; margin: 6px 0 14px; }
+  .map-head h1 { font-size: 44px; }
+  .map-head .sub { display: none; }
+  .summary { grid-template-columns: 1fr; gap: 18px; }
+  .tendency { break-inside: avoid; padding: 10px 0; }
+  .t-num { font-size: 26px; }
+  .t-text { font-size: 13.5px; }
+  .antistrat li { break-inside: avoid; border: 1px solid var(--line); }
+  .advice { font-size: 13px; }
+  .s-strong { background: var(--ink); color: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -129,3 +129,12 @@ export const summaryApi = {
   get: (team: string, map: string, f: DefenseQuery) =>
     get<Summary>(`/api/teams/${encodeURIComponent(team)}/maps/${map}/summary?${tabQuery(f)}`),
 }
+
+export interface Readability {
+  team_id: string
+  maps: { map: string; maps_played: number; rounds: number; habits: number
+    top: { text: string; k: number; n: number; rate: number; league: number; tab: string; direction: string }[] }[]
+}
+export const readabilityApi = {
+  get: (team: string) => get<Readability>(`/api/teams/${encodeURIComponent(team)}/readability`),
+}

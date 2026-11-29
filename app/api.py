@@ -3,6 +3,7 @@
 Start it with `python run.py` from the project root.
 """
 import io, json, os, sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from functools import lru_cache
 from typing import List, Optional
@@ -135,6 +136,12 @@ def _filters(team_id, period, roster):
 TABS = {"summary": summary_tab, "defense": defense_tab, "attack": attack_tab, "operator": operator_tab}
 
 
+@lru_cache(maxsize=512)
+def _tab_cached(tab, team_id, map_name, types, since, players):
+    """The data is read-only while the app runs, so every tab result can be cached."""
+    return TABS[tab](q, team_id, map_name, list(types) if types else None, since, list(players) if players else None)
+
+
 @app.get("/api/teams/{team_id}/maps/{map_name}/{tab}")
 def map_tab(team_id: str, map_name: str, tab: str,
             round_type: Optional[List[str]] = Query(None),
@@ -143,12 +150,30 @@ def map_tab(team_id: str, map_name: str, tab: str,
     (repeatable); period: all | 6m (six months before the team's last game); roster: all | current."""
     if tab not in TABS:
         raise HTTPException(404, "unknown tab")
-    types = [t for t in (round_type or []) if t in ROUND_TYPES] or None
+    types = tuple(sorted(t for t in (round_type or []) if t in ROUND_TYPES)) or None
     since, players = _filters(team_id, period, roster)
-    out = TABS[tab](q, team_id, map_name, types, since, players)
-    out["filters"] = {"round_type": types or [], "period": period, "roster": roster,
+    out = dict(_tab_cached(tab, team_id, map_name, types, since, tuple(players) if players else None))
+    out["filters"] = {"round_type": list(types or []), "period": period, "roster": roster,
                       "since": str(since) if since else None}
     return out
+
+
+@app.get("/api/teams/{team_id}/readability")
+def readability(team_id: str):
+    """Self-scouting: for each map the team played, how many clear habits stand out from the league,
+    and the strongest ones. Same rules as the Summary tab, all rounds and all dates."""
+    maps = team(team_id)["maps"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        summaries = list(pool.map(lambda m: _tab_cached("summary", team_id, m["map"], None, None, None), maps))
+    out = []
+    for m, s in zip(maps, summaries):
+        habits = s["tendencies"] + s["more"]
+        out.append({"map": m["map"], "maps_played": m["maps_played"], "rounds": s["rounds"],
+                    "habits": len(habits),
+                    "top": [{"text": t["text"], "k": t["k"], "n": t["n"], "rate": t["rate"], "league": t["league"],
+                             "tab": t["tab"], "direction": t["direction"]} for t in s["tendencies"][:2]]})
+    out.sort(key=lambda r: (r["maps_played"] < 3, -r["habits"]))
+    return {"team_id": team_id, "maps": out}
 
 
 if os.path.isdir(WEB):
