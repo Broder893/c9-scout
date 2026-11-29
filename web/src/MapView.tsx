@@ -74,7 +74,12 @@ export default function MapView({ teamId, map, tab }: { teamId: string; map: str
                  onChange={e => setF({ ...f, roster: e.target.checked ? 'current' : 'all' })} />
           Current lineup only
         </label>
+        {tab === 'summary' && shown && <button className="print-btn" onClick={() => window.print()}>Print brief</button>}
       </div>
+      {shown && <p className="print-head">
+        C9 Scout brief: {team?.name} on {cap(map)}. {ROUND_LABEL[f.roundType]}, {f.period === '6m' ? 'last 6 months' : 'all data'}
+        {f.roster === 'current' ? ', current lineup only' : ''}. Printed {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.
+      </p>}
 
       {error && <p className="note">{error}</p>}
       {!shown && !error && <p className="note">Loading…</p>}
