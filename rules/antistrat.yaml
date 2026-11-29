@@ -29,99 +29,99 @@
   min_rate: 0.3
   only: {thrown: "yes"}
   advice: "Their {utility} is {where} in {pct} of defense rounds (league {league}), before the round starts. Bait it with a first contact or a fake, then execute when it is down: the throw gives away which side they expect."
-  reviewed: false
+  reviewed: true
 
 - id: utility-hot-spot
   metric: defense.setup
   direction: above
   min_rate: 0.3
   advice: "Expect {utility} {where} in {pct} of their defense rounds (league {league}). Clear it with a drone or a shot before committing, or fake into it to pull rotations."
-  reviewed: false
+  reviewed: true
 
 - id: utility-blind-spot
   metric: defense.setup
   direction: below
   only: {thrown: "no"}
   advice: "{zone} rarely gets {utility} ({pct}, league {league}). Their setup leaves it lighter than usual: a lane to take info or space early."
-  reviewed: false
+  reviewed: true
 
 - id: site-preference
   metric: attack.site
   direction: above
   advice: "{site} takes {pct} of their plants (league {league}). On full buys, play one more player toward {site} and rotate on information, not on footsteps."
-  reviewed: false
+  reviewed: true
 
 - id: late-defaults
   metric: attack.pace
   direction: above
   only: {pace: late}
   advice: "They play long defaults: {pct} of plants come after 60 s (league {league}). Keep utility for the last 40 seconds, don't over-rotate on early noise, and punish lurkers on the off side."
-  reviewed: false
+  reviewed: true
 
 - id: fast-hits
   metric: attack.pace
   direction: above
   only: {pace: fast}
   advice: "They hit fast: {pct} of plants in the first 30 s (league {league}). Stack utility for the first contact and delay the entry instead of taking aim duels."
-  reviewed: false
+  reviewed: true
 
 - id: weak-opening-lane
   metric: attack.opening_zone
   direction: below
   advice: "Their entries lose the opening duel in {zone}: {k} won of {n} (league {league}). Keep an aggressive angle there and trade fast."
-  reviewed: false
+  reviewed: true
 
 - id: strong-opening-lane
   metric: attack.opening_zone
   direction: above
   advice: "They win the opening duel in {zone} {pct} of the time (league {league}). Don't hold a dry 1v1 there: play off it with utility or fall back for a crossfire."
-  reviewed: false
+  reviewed: true
 
 - id: star-entry
   metric: attack.opening_player
   direction: above
   advice: "{player} wins {pct} of {n} opening duels (league {league}). Track where he starts and deny his first fight with utility rather than aim."
-  reviewed: false
+  reviewed: true
 
 - id: weak-entry
   metric: attack.opening_player
   direction: below
   advice: "{player} takes many opening duels but wins only {pct} of {n} (league {league}). Let him swing first: he is their most likely first death."
-  reviewed: false
+  reviewed: true
 
 - id: op-heavy-attack
   metric: op.rounds
   direction: above
   only: {side: attack}
   advice: "They bring an Operator on attack in {pct} of rounds (league {league}). Expect an early pick on the long lanes: avoid dry peeks and smoke the sightlines before rotating."
-  reviewed: false
+  reviewed: true
 
 - id: passive-op
   metric: op.aggressive
   direction: below
   advice: "Their Op takes aggressive angles less often than most teams ({pct} of its kills, league {league}). Take early map control: the Op tends to wait on site, so play around its line instead of into it."
-  reviewed: false
+  reviewed: true
 
 - id: aggressive-op
   metric: op.aggressive
   direction: above
   advice: "Their Op often plays aggressive angles ({pct}, league {league}). Flash or drone the first contact spots before peeking, and punish a missed shot with a fast trade."
-  reviewed: false
+  reviewed: true
 
 - id: op-dies-a-lot
   metric: op.lost
   direction: above
   advice: "{holder} loses the Op in {pct} of {side} Op rounds (league {league}), mostly in {death_zones}. Pre-aim those spots and trade into them to take it."
-  reviewed: false
+  reviewed: true
 
 - id: op-survives
   metric: op.lost
   direction: below
   advice: "Their Op survives most rounds ({pct} lost, league {league}). Don't force duels with it: flank, isolate it with utility or wait for it to reposition."
-  reviewed: false
+  reviewed: true
 
 - id: strong-post-plant
   metric: attack.post_plant
   direction: above
   advice: "Once they plant they win {pct} of rounds (league {league}). Retakes are expensive against them: fight for the site before the plant, or save and keep the economy."
-  reviewed: false
+  reviewed: true

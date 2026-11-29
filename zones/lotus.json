@@ -944,7 +944,7 @@
   {
    "name": "A Link",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      5771,
@@ -1074,7 +1074,7 @@
   {
    "name": "C Waterfall",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      6171,
@@ -1495,7 +1495,7 @@
   {
    "name": "C Hall",
    "kind": "callout",
-   "op_style": "aggressive",
+   "op_style": "passive",
    "points": [
     [
      7771,
@@ -1912,5 +1912,6 @@
     ]
    ]
   }
- ]
+ ],
+ "op_style_reviewed": "2026-11-29, by Flavio (former pro)"
 }

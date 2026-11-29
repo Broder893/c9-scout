@@ -170,5 +170,36 @@
    1401.2915,
    777.29834
   ]
- ]
+ ],
+ "op_style": {
+  "A Top": "passive",
+  "A Drop": "passive",
+  "A Site": "passive",
+  "A Hut": "passive",
+  "A Tree": "aggressive",
+  "A Door": "aggressive",
+  "A Main": "aggressive",
+  "A Rubble": "aggressive",
+  "A Root": "aggressive",
+  "A Lobby": "aggressive",
+  "C Lobby": "aggressive",
+  "B Pillars": "aggressive",
+  "B Main": "aggressive",
+  "C Door": "aggressive",
+  "B Site": "passive",
+  "A Link": "passive",
+  "B Upper": "passive",
+  "C Waterfall": "passive",
+  "C Link": "aggressive",
+  "A Stairs": "passive",
+  "C Mound": "aggressive",
+  "C Main": "aggressive",
+  "C Bend": "aggressive",
+  "C Site": "passive",
+  "C Hall": "passive",
+  "C Gravel": "passive",
+  "Defender Spawn": "passive",
+  "Attacker Spawn": "aggressive"
+ },
+ "op_style_note": "Defender Operator style per zone, reviewed by a former pro player on 2026-11-29."
 }

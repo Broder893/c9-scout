@@ -135,7 +135,7 @@
    -4689.2705
   ]
  ],
- "op_style_note": "Defender Operator style per zone: aggressive = past the site, in attacker space. First pass, to be reviewed.",
+ "op_style_note": "Defender Operator style per zone, reviewed by a former pro player on 2026-11-29.",
  "op_style": {
   "A Tree": "passive",
   "A Lobby": "aggressive",

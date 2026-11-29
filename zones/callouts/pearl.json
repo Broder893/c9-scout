@@ -158,5 +158,33 @@
    -550.0,
    -600.0
   ]
- ]
+ ],
+ "op_style": {
+  "B Hall": "passive",
+  "Mid Doors": "aggressive",
+  "Mid Connector": "aggressive",
+  "Defender Water": "passive",
+  "Defender Spawn": "passive",
+  "A Flowers": "passive",
+  "A Secret": "passive",
+  "A Dugout": "passive",
+  "A Site": "passive",
+  "Defender Records": "passive",
+  "Mid Top": "aggressive",
+  "B Tunnel": "passive",
+  "B Tower": "passive",
+  "A Main": "aggressive",
+  "A Restaurant": "aggressive",
+  "B Link": "aggressive",
+  "A Art": "aggressive",
+  "A Link": "aggressive",
+  "Mid Plaza": "aggressive",
+  "Mid Shops / B Club": "aggressive",
+  "B Ramp": "aggressive",
+  "B Main": "aggressive",
+  "B Site": "passive",
+  "B Screen": "passive",
+  "Attacker Spawn": "aggressive"
+ },
+ "op_style_note": "Defender Operator style per zone, reviewed by a former pro player on 2026-11-29."
 }
