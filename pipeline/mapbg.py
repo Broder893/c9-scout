@@ -20,9 +20,16 @@ def positions(derived, map_name):
     return pts
 
 
+# No VALORANT map is wider than this (cm). Positions further than half of it from the median are
+# off-map samples (on Haven and Icebox about 1% of the points sit some 500 m away) and must not set the extent.
+MAX_MAP_SPAN = 30000
+
+
 def extent_of(pts, pad=300):
-    x0, x1 = pts.x.quantile(.001) - pad, pts.x.quantile(.999) + pad
-    y0, y1 = pts.y.quantile(.001) - pad, pts.y.quantile(.999) + pad
+    mx, my = pts.x.median(), pts.y.median()
+    near = pts[((pts.x - mx).abs() < MAX_MAP_SPAN / 2) & ((pts.y - my).abs() < MAX_MAP_SPAN / 2)]
+    x0, x1 = near.x.quantile(.001) - pad, near.x.quantile(.999) + pad
+    y0, y1 = near.y.quantile(.001) - pad, near.y.quantile(.999) + pad
     # square extent, so 1 px = same cm on both axes
     side = max(x1 - x0, y1 - y0)
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2

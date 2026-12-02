@@ -6,15 +6,18 @@ export const pct = (v: number | null | undefined) => (v == null ? '–' : `${Mat
 export const secs = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v)} s`)
 export const agentName = (a: string | null | undefined) => (!a ? '' : a === 'kay/o' ? 'KAY/O' : cap(a))
 
-/** How a coach should read a rate: direction against the league, and how sure we are. */
+/** How a coach should read a rate: direction against the league, and how sure we are.
+ * cls carries the strength and, for a real difference, the direction (up / down) used for colour. */
 export function pattern(r: Pick<Rate, 'k' | 'n' | 'rate' | 'ci' | 'league' | 'strength'>): { text: string; cls: string; help: string } {
   if (!r.n || r.rate == null) return { text: 'No rounds', cls: 's-weak', help: 'No rounds match the filters' }
   const differs = r.league != null && (r.league < r.ci[0] || r.league > r.ci[1])
-  const dir = r.league != null && r.rate > r.league ? 'Above' : 'Below'
+  const up = r.league != null && r.rate > r.league
+  const dir = up ? 'Above' : 'Below'
+  const way = up ? ' up' : ' down'
   const range = `95% range ${pct(r.ci[0])}–${pct(r.ci[1])}`
   if (r.league == null) return { text: r.n < 10 ? 'Few rounds' : 'No league data', cls: 's-weak', help: range }
-  if (r.strength === 'strong') return { text: `${dir} league`, cls: 's-strong', help: `${r.n} rounds, clearly ${dir.toLowerCase()} the league (${range})` }
-  if (r.strength === 'medium' && differs) return { text: `Leans ${dir.toLowerCase()}`, cls: 's-medium', help: `${r.n} rounds, ${range}: more games would confirm it` }
+  if (r.strength === 'strong') return { text: `${dir} league`, cls: 's-strong' + way, help: `${r.n} rounds, clearly ${dir.toLowerCase()} the league (${range})` }
+  if (r.strength === 'medium' && differs) return { text: `Leans ${dir.toLowerCase()}`, cls: 's-medium' + way, help: `${r.n} rounds, ${range}: more games would confirm it` }
   if (r.strength === 'medium') return { text: 'Typical', cls: 's-typical', help: `${r.n} rounds, in line with the league (${range})` }
   if (r.n >= 10) return { text: 'Too close to call', cls: 's-weak', help: `${r.n} rounds, not clearly different from the league (${range})` }
   return { text: 'Few rounds', cls: 's-weak', help: `Only ${r.n} rounds: too few to rely on` }
@@ -23,6 +26,17 @@ export function pattern(r: Pick<Rate, 'k' | 'n' | 'rate' | 'ci' | 'league' | 'st
 export function Pattern({ r }: { r: Rate }) {
   const p = pattern(r)
   return <span className={`strength ${p.cls}`} title={p.help}>{p.text}</span>
+}
+
+/** Placeholder blocks while a tab loads, shaped like the content that is coming. */
+export function Skeleton({ kind }: { kind: 'tab' | 'dossier' }) {
+  return (
+    <div className={`skeleton skeleton-${kind}`} aria-busy="true" aria-label="Loading">
+      {kind === 'tab' ? <><div className="sk-map" /><div className="sk-rows">{Array.from({ length: 7 }, (_, i) => <span key={i} />)}</div></>
+        : <><div className="sk-title" /><div className="sk-cards">{Array.from({ length: 5 }, (_, i) => <span key={i} />)}</div>
+          <div className="sk-rows">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div></>}
+    </div>
+  )
 }
 
 export function RateBar({ r, color }: { r: Rate; color: string }) {

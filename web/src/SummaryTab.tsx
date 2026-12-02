@@ -8,14 +8,14 @@ function asRate(t: Tendency) {
   return { k: t.k, n: t.n, rate: t.rate, ci: t.ci, league: t.league, strength: (t.n >= 30 ? 'strong' : 'medium') as 'strong' | 'medium' }
 }
 
-function TendencyRow({ t, base }: { t: Tendency; base: string }) {
+function TendencyRow({ t, base, q }: { t: Tendency; base: string; q: string }) {
   return (
     <li className="tendency">
       <div className="t-num">{pct(t.rate)}</div>
       <div className="t-body">
         <p className="t-text">{t.text}.</p>
         <p className="t-evidence">{t.k} of {t.n} rounds, league {pct(t.league)}.{' '}
-          <a href={`${base}/${t.tab}`}>See the {TAB_LABEL[t.tab]} tab</a></p>
+          <a href={`${base}/${t.tab}${q}`}>See the {TAB_LABEL[t.tab]} tab</a></p>
         <div className="t-scale" aria-hidden="true">
           <div className="t-ci" style={{ left: `${t.ci[0] * 100}%`, width: `${(t.ci[1] - t.ci[0]) * 100}%` }} />
           <div className="t-them" style={{ left: `${t.rate * 100}%` }} />
@@ -27,7 +27,7 @@ function TendencyRow({ t, base }: { t: Tendency; base: string }) {
   )
 }
 
-export default function SummaryTab({ data, base }: { data: Summary; base: string }) {
+export default function SummaryTab({ data, base, q }: { data: Summary; base: string; q: string }) {
   const [more, setMore] = useState(false)
   return (
     <div className="summary">
@@ -38,11 +38,11 @@ export default function SummaryTab({ data, base }: { data: Summary; base: string
             ? ` These are the clearest differences: at least 10 rounds, 8 points from the league, and outside the 95% range.`
             : ' None is clearly different from the league with this sample. Try All rounds or All data.'}</p>
         <ol className="tendencies">
-          {data.tendencies.map((t, i) => <TendencyRow key={i} t={t} base={base} />)}
+          {data.tendencies.map((t, i) => <TendencyRow key={i} t={t} base={base} q={q} />)}
         </ol>
         {data.more.length > 0 && <>
           <button className="more" onClick={() => setMore(!more)}>{more ? 'Hide the others' : `Show ${data.more.length} more differences`}</button>
-          {more && <ol className="tendencies more-list">{data.more.map((t, i) => <TendencyRow key={i} t={t} base={base} />)}</ol>}
+          {more && <ol className="tendencies more-list">{data.more.map((t, i) => <TendencyRow key={i} t={t} base={base} q={q} />)}</ol>}
         </>}
       </section>
 

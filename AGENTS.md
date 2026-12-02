@@ -21,10 +21,13 @@ Python pipeline + DuckDB + FastAPI backend, React + Vite frontend. Read README.m
 |---|---|
 | `pipeline/extract.py` | GRID feeds → `derived/*.parquet` (slow, ~15 min) |
 | `pipeline/build_db.py` | parquet + meta + zones → `derived/c9scout.duckdb` (~15 s, DuckDB v1.1 storage format) |
+| `pipeline/mapbg.py` | ghost map built from positions; cached as PNG in `derived/cache/` by the API |
 | `pipeline/zones.py` | point-in-polygon labelling with a 4 m snap for wall-adjacent spots |
 | `app/api.py` | FastAPI routes under `/api`, serves `web/dist` at `/` |
 | `app/summary.py` | Summary tab: ranks tendencies across the other tabs and applies `rules/antistrat.yaml` |
 | `app/defense.py`, `app/operator.py`, `app/attack.py` | one module per map tab; each takes `q(sql, params) -> list[dict]` so it can be tested with a fake `q` |
+| `web/src/route.ts` | hash routes `#/team/<id>/map/<map>/<tab>?rt=&p=&r=`: filters live in the URL |
+| `web/src/Home.tsx` | landing page (Cloud9 self-scout, recent opponents, how to read a number) |
 | `web/src/MapView.tsx` | map page with the Summary / Defense / Attack / Operator tabs |
 | `tests/` | pytest, run with `python -m pytest` |
 | `sql/explore.sql` | queries for DataGrip |

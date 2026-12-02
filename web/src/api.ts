@@ -3,6 +3,7 @@ export type Circuit = 'VCT' | 'GC'
 export interface TeamRow {
   team_id: string
   name: string
+  other_names: string | null
   circuit: Circuit
   maps: number
   last_played: string

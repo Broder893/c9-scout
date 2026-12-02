@@ -15,6 +15,10 @@ The team page also lists, map by map, their most readable habits; on a Cloud9 te
 Every number shows the rounds it comes from and the rate of every other team on the same map,
 with a verdict (above or below the league, typical, too close to call, few rounds).
 
+Getting around: press `/` to search a team (Enter opens the first match, old team names match too), `1`–`4` to
+switch map tabs. Filters (round type, last 6 months, current lineup) live in the URL, so they survive a reload,
+a map switch and a shared link.
+
 ## Run it
 
 1. Clone the GRID data **next to** this repo (never inside it), or set `STL_DATA_DIR` to its path:

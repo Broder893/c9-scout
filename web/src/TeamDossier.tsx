@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, readabilityApi, type MapRow, type Readability, type Team } from './api'
+import { Skeleton } from './mapkit'
+import { mapHref } from './route'
 
 const pct = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`)
 const date = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -34,7 +36,9 @@ function MapPool({ maps, teamId }: { maps: MapRow[]; teamId: string }) {
       <ol className="maps">
         {maps.map(m => (
           <li key={m.map} className={m.maps_played < 3 ? 'map thin' : 'map'}>
-            <a className="map-name" href={`#/team/${encodeURIComponent(teamId)}/map/${m.map}`}>{cap(m.map)}</a>
+            <a className="map-name" href={mapHref(teamId, m.map)}>
+              <img className="thumb" src={`/api/maps/${m.map}/background.png`} alt="" loading="lazy" />
+              {cap(m.map)}</a>
             <div className="map-record">
               <strong>{m.maps_won ?? 0}–{m.maps_played - (m.maps_won ?? 0)}</strong>
               <span>{m.maps_played} {m.maps_played === 1 ? 'map' : 'maps'}, last {date(m.last_played)}</span>
@@ -64,11 +68,11 @@ function Habits({ team }: { team: Team }) {
         ? 'Self-scout: on each map, the numbers where you play clearly differently from every other team. Each one is something an opponent can prepare for.'
         : 'On each map, the numbers where they play clearly differently from every other team. Open a map for the full summary and anti-strat advice.'}</p>
       {error && <p className="note">Could not compute the habits.</p>}
-      {!data && !error && <p className="note">Comparing every map with the league…</p>}
+      {!data && !error && <p className="note pulse">Comparing every map with the league…</p>}
       {data && <ol className="habit-maps">
         {data.maps.map(m => (
           <li key={m.map} className={m.maps_played < 3 ? 'thin' : ''}>
-            <a className="hm-name" href={`#/team/${encodeURIComponent(team.team_id)}/map/${m.map}/summary`}>{cap(m.map)}</a>
+            <a className="hm-name" href={mapHref(team.team_id, m.map)}>{cap(m.map)}</a>
             <div className="hm-count">
               <div className="hm-bar"><div style={{ width: `${(m.habits / max) * 100}%` }} /></div>
               <span><strong>{m.habits}</strong> {m.habits === 1 ? 'habit' : 'habits'}</span>
@@ -89,9 +93,17 @@ export default function TeamDossier({ teamId }: { teamId: string }) {
   const [error, setError] = useState<string | null>(null)
   useEffect(() => { api.team(teamId).then(setTeam).catch(e => setError(String(e))) }, [teamId])
 
-  if (error) return <div className="empty"><h1>Team not found</h1><p>{error}</p></div>
-  if (!team) return <div className="empty"><p className="note">Loading dossier…</p></div>
+  if (error) return (
+    <div className="empty"><h1>Team not found</h1><p>This link points to a team that is not in the data.</p>
+      <p><a className="linkish" href="#/">Back to the start</a></p></div>
+  )
+  if (!team) return <Skeleton kind="dossier" />
   const total = team.maps.reduce((a, m) => a + m.maps_played, 0)
+  const won = team.maps.reduce((a, m) => a + (m.maps_won ?? 0), 0)
+  const solid = team.maps.filter(m => m.maps_played >= 3)
+  const rate = (m: MapRow) => (m.maps_won ?? 0) / m.maps_played
+  const best = solid.length ? solid.reduce((a, m) => (rate(m) > rate(a) ? m : a)) : null
+  const worst = solid.length > 1 ? solid.reduce((a, m) => (rate(m) < rate(a) ? m : a)) : null
 
   return (
     <article className="dossier">
@@ -103,6 +115,15 @@ export default function TeamDossier({ teamId }: { teamId: string }) {
           {team.other_names && <> Also played as {team.other_names.replaceAll('; ', ', ')}.</>}
         </p>
       </header>
+      <dl className="quick">
+        <div><dt>Map record</dt><dd>{won}–{total - won}</dd><span>{pct(total ? won / total : null)} of maps won</span></div>
+        {best && <div><dt>Best map</dt><dd><a href={mapHref(team.team_id, best.map)}>{cap(best.map)}</a></dd>
+          <span>{best.maps_won}–{best.maps_played - (best.maps_won ?? 0)}</span></div>}
+        {worst && worst.map !== best?.map && <div><dt>Weakest map</dt><dd><a href={mapHref(team.team_id, worst.map)}>{cap(worst.map)}</a></dd>
+          <span>{worst.maps_won ?? 0}–{worst.maps_played - (worst.maps_won ?? 0)}</span></div>}
+        <div><dt>Most played</dt><dd><a href={mapHref(team.team_id, team.maps[0].map)}>{cap(team.maps[0].map)}</a></dd>
+          <span>{team.maps[0].maps_played} maps</span></div>
+      </dl>
       {team.roster.length > 0 && (
         <section className="lineup" aria-labelledby="lineup-h">
           <h2 id="lineup-h">Latest lineup <span>on {cap(team.latest!.map)}</span></h2>

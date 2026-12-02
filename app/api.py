@@ -2,11 +2,12 @@
 
 Start it with `python run.py` from the project root.
 """
-import io, json, os, sys
+import io, json, os, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from functools import lru_cache
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 import duckdb
 from fastapi import FastAPI, HTTPException, Query
@@ -24,7 +25,13 @@ from app.defense import defense as defense_tab  # noqa: E402
 from app.operator import operator as operator_tab  # noqa: E402
 from app.summary import summary as summary_tab  # noqa: E402
 
-app = FastAPI(title="C9 Scout")
+@asynccontextmanager
+async def lifespan(_app):
+    _prewarm()
+    yield
+
+
+app = FastAPI(title="C9 Scout", lifespan=lifespan)
 
 
 def q(sql, params=None):
@@ -40,6 +47,17 @@ def health():
     return {"ok": os.path.exists(DB)}
 
 
+@lru_cache(maxsize=1)
+def known_maps():
+    """Maps that have rounds in the database."""
+    return frozenset(r["map"] for r in q("select distinct map from rounds"))
+
+
+def _check_map(map_name):
+    if map_name not in known_maps():
+        raise HTTPException(404, f"no rounds on map '{map_name}'")
+
+
 @app.get("/api/teams")
 def teams():
     """Every team with at least one valid map, newest activity first."""
@@ -48,7 +66,8 @@ def teams():
             select attacker_team as team_id, game_id, circuit, date from rounds
             union all
             select defender_team, game_id, circuit, date from rounds)
-        select t.team_id, any_value(tm.name) as name, mode(t.circuit) as circuit,
+        select t.team_id, any_value(tm.name) as name, any_value(tm.other_names) as other_names,
+               mode(t.circuit) as circuit,
                count(distinct t.game_id) as maps, max(t.date) as last_played
         from t join teams tm using (team_id)
         group by t.team_id
@@ -92,20 +111,42 @@ def team(team_id: str):
     return {**info[0], "latest": latest[0] if latest else None, "roster": roster, "maps": maps}
 
 
+CACHE = os.path.join(ROOT, "derived", "cache")
+_bg_lock = threading.Lock()
+
+
 @lru_cache(maxsize=32)
 def _background_png(map_name):
+    """The ghost map and its extent. Built once from the positions (a few seconds), then kept on disk in
+    derived/cache so later starts are instant. The cache is rebuilt when the database or pipeline/mapbg.py is newer."""
+    png_path, ext_path = os.path.join(CACHE, f"bg_{map_name}.png"), os.path.join(CACHE, f"bg_{map_name}.json")
+    if os.path.exists(png_path) and os.path.exists(ext_path) and os.path.getmtime(png_path) >= max(
+            os.path.getmtime(DB), os.path.getmtime(os.path.join(ROOT, "pipeline", "mapbg.py"))):
+        return open(png_path, "rb").read(), json.load(open(ext_path))
     from mapbg import ghost_image
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    img, ext = ghost_image(os.path.join(ROOT, "derived"), map_name)
-    buf = io.BytesIO()
-    plt.imsave(buf, img, format="png")
+    with _bg_lock:  # matplotlib's image writer is not thread-safe
+        img, ext = ghost_image(os.path.join(ROOT, "derived"), map_name)
+        buf = io.BytesIO()
+        plt.imsave(buf, img, format="png")
+    ext = [float(v) for v in ext]
+    os.makedirs(CACHE, exist_ok=True)
+    open(png_path, "wb").write(buf.getvalue())
+    json.dump(ext, open(ext_path, "w"))
     return buf.getvalue(), ext
+
+
+def _prewarm():
+    """Build the map backgrounds in the background, so no page waits for one."""
+    if os.path.exists(DB):
+        threading.Thread(target=lambda: [_background_png(m) for m in sorted(known_maps())], daemon=True).start()
 
 
 @app.get("/api/maps/{map_name}/background.png")
 def background(map_name: str):
+    _check_map(map_name)
     png, _ = _background_png(map_name)
     return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
 
@@ -113,6 +154,7 @@ def background(map_name: str):
 @app.get("/api/maps/{map_name}/zones")
 def map_zones(map_name: str):
     """Map extent (game cm) for the background image, and the zones drawn on it."""
+    _check_map(map_name)
     _, ext = _background_png(map_name)
     path = os.path.join(ROOT, "zones", f"{map_name}.json")
     zones = json.load(open(path, encoding="utf-8"))["zones"] if os.path.exists(path) else []
@@ -145,11 +187,12 @@ def _tab_cached(tab, team_id, map_name, types, since, players):
 @app.get("/api/teams/{team_id}/maps/{map_name}/{tab}")
 def map_tab(team_id: str, map_name: str, tab: str,
             round_type: Optional[List[str]] = Query(None),
-            period: str = "all", roster: str = "all"):
+            period: Literal["all", "6m"] = "all", roster: Literal["all", "current"] = "all"):
     """One map tab (summary, defense, attack or operator) for a team. round_type: pistol, eco, force, full
     (repeatable); period: all | 6m (six months before the team's last game); roster: all | current."""
     if tab not in TABS:
         raise HTTPException(404, "unknown tab")
+    _check_map(map_name)
     types = tuple(sorted(t for t in (round_type or []) if t in ROUND_TYPES)) or None
     since, players = _filters(team_id, period, roster)
     out = dict(_tab_cached(tab, team_id, map_name, types, since, tuple(players) if players else None))
