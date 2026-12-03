@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Archivo; src: url(../../web/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+* { box-sizing: border-box; margin: 0; }
+body { width: var(--w); height: var(--h); background: #16212c; color: #e9eff5; font-family: Archivo, sans-serif; overflow: hidden; position: relative; }
+.grid { position: absolute; inset: 0; opacity: .5; }
+.left { position: absolute; left: calc(var(--h) * .09); top: 50%; transform: translateY(-50%); width: 46%; }
+.kicker { color: #35b3ee; font-weight: 650; font-size: calc(var(--h) * .03); margin-bottom: calc(var(--h) * .03); }
+h1 { font-stretch: 125%; font-weight: 850; font-size: calc(var(--h) * .165); line-height: .88; letter-spacing: -0.02em; }
+.tag { margin-top: calc(var(--h) * .045); font-size: calc(var(--h) * .036); line-height: 1.3; color: #a9b8c6; max-width: 22ch; }
+.foot { position: absolute; left: calc(var(--h) * .09); bottom: calc(var(--h) * .07); font-size: calc(var(--h) * .024); color: #8ea0b2; }
+.card { position: absolute; right: calc(var(--h) * .08); top: 50%; transform: translateY(-50%) rotate(-2deg); width: 42%;
+  background: #1d2a37; border: 1px solid #2c3d4e; border-radius: calc(var(--h) * .03); padding: calc(var(--h) * .045);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.row { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--h) * .03); align-items: start; }
+.num { font-stretch: 125%; font-weight: 850; font-size: calc(var(--h) * .1); line-height: .9; }
+.txt { font-size: calc(var(--h) * .03); line-height: 1.3; font-weight: 600; }
+.ev { font-size: calc(var(--h) * .022); color: #8ea0b2; margin-top: calc(var(--h) * .012); }
+.scale { position: relative; height: calc(var(--h) * .03); margin-top: calc(var(--h) * .035); }
+.scale .base { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #3a4b5c; }
+.scale .ci { position: absolute; top: 15%; height: 70%; left: 15%; width: 13%; background: rgba(53,179,238,.32); border-radius: 99px; }
+.scale .them { position: absolute; top: 50%; left: 21%; width: calc(var(--h) * .026); height: calc(var(--h) * .026); background: #35b3ee; border-radius: 50%; transform: translate(-50%,-50%); }
+.scale .lg { position: absolute; top: -10%; left: 6%; width: 3px; height: 120%; background: #e9eff5; }
+.badge { display: inline-block; margin-top: calc(var(--h) * .035); background: #35b3ee; color: #06202f; font-weight: 750; font-size: calc(var(--h) * .024);
+  padding: calc(var(--h) * .008) calc(var(--h) * .018); border-radius: 99px; }
+.sep { height: 1px; background: #2c3d4e; margin: calc(var(--h) * .04) 0; }
+.mini { display: flex; justify-content: space-between; align-items: baseline; font-size: calc(var(--h) * .024); color: #a9b8c6; }
+.mini b { color: #e9eff5; font-stretch: 112%; font-size: calc(var(--h) * .034); }
+.typ { border: 1px solid #5b6c7d; color: #a9b8c6; border-radius: 99px; padding: 2px 10px; font-size: calc(var(--h) * .02); }
+</style></head><body>
+<svg class="grid" id="g"></svg>
+<div class="left">
+  <div class="kicker">Cloud9 x JetBrains: Sky's The Limit</div>
+  <h1>C9<br>Scout</h1>
+  <p class="tag">Every opponent habit, map by map, measured against the league.</p>
+</div>
+<div class="foot">VALORANT and Game Changers scouting, built with PyCharm, DataGrip and Junie</div>
+<div class="card">
+  <div class="row"><div class="num">21%</div><div><div class="txt">G2 hold an Operator in 21% of attack rounds on Ascent.</div><div class="ev">30 of 144 rounds, league 6%</div></div></div>
+  <div class="scale"><div class="base"></div><div class="ci"></div><div class="lg"></div><div class="them"></div></div>
+  <span class="badge">▲ Above league</span>
+  <div class="sep"></div>
+  <div class="mini"><span>B-site razorvine <b>59%</b></span><span>league 57%</span><span class="typ">Typical</span></div>
+</div>
+<script>
+// abstract map-like blocks, invented (not from any data)
+const g = document.getElementById('g'), W = innerWidth, H = innerHeight; g.setAttribute('viewBox', `0 0 ${W} ${H}`);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const u = H / 20;
+for (let i = 0; i < 70; i++) {
+  const x = Math.round(rnd() * W / u) * u, y = Math.round(rnd() * H / u) * u;
+  const w = (1 + Math.floor(rnd() * 5)) * u, h = (1 + Math.floor(rnd() * 3)) * u;
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  Object.entries({x, y, width: w, height: h, rx: u * .25, fill: 'none', stroke: '#22323f', 'stroke-width': 2}).forEach(([k, v]) => r.setAttribute(k, v));
+  g.appendChild(r);
+}
+const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+Object.entries({cx: W * .74, cy: H * .5, r: H * .5, fill: 'url(#rg)'}).forEach(([k, v]) => glow.setAttribute(k, v));
+g.innerHTML = `<defs><radialGradient id="rg"><stop offset="0" stop-color="#35b3ee" stop-opacity=".16"/><stop offset="1" stop-color="#35b3ee" stop-opacity="0"/></radialGradient></defs>` + g.innerHTML;
+g.appendChild(glow);
+</script></body></html>
