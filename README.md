@@ -1,5 +1,7 @@
 # C9 Scout: VALORANT opponent scouting (Sky's The Limit 2026)
 
+![C9 Scout](docs/img/cover.png)
+
 A local web app that builds a pre-match scouting dossier for Cloud9's VALORANT and Game Changers coaches.
 Pick an opponent, then a map:
 
